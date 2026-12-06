@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WOC Rental and Repair Prototype</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eef3f1;color:#1c2b2a}
+header{background:#12372f;color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px}
+main{max-width:1000px;margin:auto;padding:16px}section{background:#fff;border-radius:8px;padding:14px;margin-bottom:14px;overflow-x:auto}
+h2{font-size:16px;margin:0 0 10px;color:#1f5c4c}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px;border-bottom:1px solid #dde6e3}
+select,input,button{font-size:14px;padding:6px;margin:0 6px 6px 0}button{background:#1f5c4c;color:#fff;border:0;border-radius:5px;cursor:pointer}button.warn{background:#b4501f}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}.Available{background:#d7efe0}.Rented{background:#dbe7f5}.Repair{background:#fbe3d6}
+#msg{padding:10px;border-radius:6px;display:none;margin-bottom:14px}.good{background:#d7efe0}.bad{background:#fbe3d6}
+</style></head><body>
+<header><h1>Wasatch Outfitters Collective: Rental and Repair Board</h1><p>Proof of concept with made-up demo data. Nothing is saved after you reload.</p></header>
+<main>
+<div id="msg" role="status"></div>
+<section><h2>Book gear</h2>
+<label>Item <select id="item"></select></label>
+<label>From <input type="date" id="from"></label>
+<label>To <input type="date" id="to"></label>
+<label>Customer <input id="cust" placeholder="Name"></label>
+<button id="book">Reserve</button></section>
+<section><h2>Inventory at all stores</h2>
+<label>Store <select id="store"><option>All stores</option><option>Downtown SLC</option><option>Sandy</option><option>Park City</option></select></label>
+<table><thead><tr><th>ID</th><th>Item</th><th>Store</th><th>Status</th><th>Action</th></tr></thead><tbody id="inv"></tbody></table></section>
+<section><h2>Reservations</h2><table><thead><tr><th>Item</th><th>Customer</th><th>From</th><th>To</th><th>Action</th></tr></thead><tbody id="res"></tbody></table></section>
+<section><h2>Manager view</h2><div id="stats"></div></section>
+</main>
+<script>
+const items=[["MTB-01","Mountain Bike","Sandy"],["MTB-02","Mountain Bike","Park City"],["KYK-01","Kayak","Sandy"],["KYK-02","Kayak","Downtown SLC"],["SKI-01","Skis","Park City"],["SUP-01","Paddleboard","Downtown SLC"],["TNT-01","Tent","Sandy"]]
+ .map(([id,name,store])=>({id,name,store,status:"Available"}));
+items[4].status="Repair";
+let res=[],blocked=0,nextId=1;
+const $=id=>document.getElementById(id), find=id=>items.find(i=>i.id===id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function say(text,ok){const m=$("msg");m.textContent=text;m.className=ok?"good":"bad";m.style.display="block";}
+function render(){
+ const sel=$("item").value;
+ $("item").innerHTML=items.map(i=>`<option value="${i.id}">${i.id} ${i.name} (${i.store})</option>`).join("");
+ if(sel)$("item").value=sel;
+ const s=$("store").value;
+ $("inv").innerHTML=items.filter(i=>s==="All stores"||i.store===s).map(i=>`<tr><td>${i.id}</td><td>${i.name}</td><td>${i.store}</td><td><span class="tag ${i.status}">${i.status==="Repair"?"In repair":i.status}</span></td><td>${
+  i.status==="Rented"?`<button onclick="giveBack('${i.id}',false)">Return clean</button><button class="warn" onclick="giveBack('${i.id}',true)">Return damaged</button>`:
+  i.status==="Repair"?`<button onclick="repaired('${i.id}')">Technician: repair done</button>`:""}</td></tr>`).join("");
+ $("res").innerHTML=res.map(r=>`<tr><td>${r.item}</td><td>${esc(r.cust)}</td><td>${r.from}</td><td>${r.to}</td><td>${r.out?"Checked out":`<button onclick="checkOut(${r.n})">Check out</button>`}</td></tr>`).join("")||"<tr><td colspan='5'>No reservations yet</td></tr>";
+ const c=t=>items.filter(i=>i.status===t).length;
+ $("stats").textContent=`Available: ${c("Available")}  |  Rented: ${c("Rented")}  |  In repair: ${c("Repair")}  |  Open reservations: ${res.length}  |  Bad bookings blocked: ${blocked}`;
+}
+$("book").onclick=()=>{
+ const it=find($("item").value),from=$("from").value,to=$("to").value,cust=$("cust").value.trim();
+ if(!from||!to||!cust)return say("Enter both dates and a customer name.",false);
+ if(to<from)return say("The end date is before the start date.",false);
+ if(from<iso(new Date()))return say("The start date is in the past.",false);
+ if(it.status==="Repair"){blocked++;render();return say(`Blocked: ${it.id} is in repair and cannot be booked.`,false);}
+ const clash=res.find(r=>r.item===it.id&&from<=r.to&&to>=r.from);
+ if(clash){blocked++;render();return say(`Blocked: ${it.id} is already booked ${clash.from} to ${clash.to}.`,false);}
+ res.push({n:nextId++,item:it.id,cust,from,to,out:false});say(`Reserved ${it.id} for ${cust}.`,true);render();
+};
+function checkOut(n){const r=res.find(x=>x.n===n),it=find(r.item);
+ if(it.status!=="Available")return say(`${it.id} cannot go out: it is ${it.status==="Repair"?"in repair":"still rented"}.`,false);
+ if(r.from>iso(new Date()))return say(`This reservation starts ${r.from}.`,false);
+ r.out=true;it.status="Rented";say(`${it.id} checked out.`,true);render();}
+function giveBack(id,damaged){const it=find(id);res=res.filter(r=>!(r.item===id&&r.out));it.status=damaged?"Repair":"Available";
+ const affected=res.filter(r=>r.item===id).length;
+ say(damaged?`${id} sent to repair and blocked from booking.${affected?` ${affected} upcoming reservation(s) need a replacement item.`:""}`:`${id} is available again.`,!damaged);render();}
+function repaired(id){find(id).status="Available";say(`${id} repaired and available.`,true);render();}
+$("store").onchange=render;
+$("from").value=$("to").value=iso(new Date());
+render();
+</script></body></html>
