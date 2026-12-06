@@ -25,7 +25,7 @@ WOC should implement one cloud-based rental and repair inventory system across a
 | [lab5-cloud](lab5-cloud) | Lab 5: cloud virtual machine test and assessment |
 | [lab6-gemini-collaboration](lab6-gemini-collaboration) | Lab 6: Gemini business collaboration on process and solution design |
 | [lab7-web-app](lab7-web-app) | Lab 7: three versions of an AI-assisted web page showing process improvement |
-| [lab8-ai-social-media-assistant](lab8-ai-social-media-assistant) | Lab 8: AI assistant design, tests, human review, and proposed WOC use |
+| [lab8-ai-social-media-assistant](lab8-ai-social-media-assistant) | Lab 8: AI assistant design, instructions, tests, and human review |
 | [lab10-ai-outsourcing](lab10-ai-outsourcing) | Lab 10: AI strategy and outsourcing decision |
 | [process-map](process-map) | Current rental and repair process and its bottlenecks |
 | [solution-and-platform](solution-and-platform) | Future process and platform comparison (cost, fit, scalability, risk) |
