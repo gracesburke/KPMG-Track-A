@@ -25,7 +25,7 @@ Published list prices, checked December 6, 2026. Annual billing.
 
 ## Recommendation: Booqable (Scale)
 
-It covers the two failures in the data (double bookings and damaged-gear rentals) with off-the-shelf features, at less than a third of EZRentOut's price, and needs no custom build. That matters for a company with limited IT staff.
+It covers the two failures in the data (double bookings and damaged-gear rentals) with off-the-shelf features, at less than half of EZRentOut's price, and needs no custom build. That matters for a company with limited IT staff.
 
 **Cloud choice:** use the vendor's hosted service. Our Lab 5 test showed we could run our own virtual machine for about $25 a month, but WOC would then have to maintain and scale it.
 

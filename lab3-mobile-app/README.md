@@ -2,6 +2,10 @@
 
 [Thunkable project](https://x.thunkable.com/projectPage/6ab4974dd8b537d52610a85b)
 
+![Lookup screen](woc-screen1-lookup.jpg)
+
+![Results screen](woc-screen2-results.jpg)
+
 ![Blocks editor](woc-gear-status-blocks.png)
 
 ## Consulting memo
