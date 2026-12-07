@@ -1,6 +1,6 @@
 # Current-state process: rentals and repairs
 
-![Current-state process map](current-state.png)
+[Current-state process map (PDF)](Wasatch_Outfitters_Current_State_Process_Map.pdf)
 
 ## Bottlenecks and information gaps
 
