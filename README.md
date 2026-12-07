@@ -27,8 +27,8 @@ WOC should implement one cloud-based rental and repair inventory system across a
 | [lab7-web-app](lab7-web-app) | Lab 7: three versions of an AI-assisted web page for investment research requests at Northstar Finance (fictional), with report |
 | [lab8-ai-social-media-assistant](lab8-ai-social-media-assistant) | Lab 8: AI social media assistant for Patagonia: design, instructions, tests, and human review |
 | [lab10-ai-outsourcing](lab10-ai-outsourcing) | Lab 10: AI product classification and outsourcing decision for Decathlon |
-| [process-map](process-map) | Current rental and repair process and its bottlenecks |
-| [solution-and-platform](solution-and-platform) | Future process and platform comparison (cost, fit, scalability, risk) |
+| [process-map](process-map) | Current rental and repair process and its bottlenecks (covers Track A milestone 2, process analysis) |
+| [solution-and-platform](solution-and-platform) | Future process and platform comparison (cost, fit, scalability, risk) (covers Track A milestone 2, solution design) |
 | [risk-register](risk-register) | Key risks with likelihood, impact, and controls |
-| [prototype](prototype) | AI-built prototype and prompt log |
+| [prototype](prototype) | AI-built prototype and prompt log (covers Track A milestone 5, WOC process prototype) |
 | [roadmap](roadmap) | Lab 11: implementation and change management. Rollout plan: 30 days, 60 to 90 days, 6 to 12 months |
