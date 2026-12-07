@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Submit, search, and track investment research requests in a client-side demonstration.">
+  <title>Northstar Finance | Investment Research Requests</title>
+
+  <!-- Bootstrap supplies the responsive grid, navbar, form controls, and table layout. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Demo brand colors: replace with the organization's approved design tokens before publication. */
+    :root { --navy:#123047; --blue:#245b78; --pale:#eef4f7; --ink:#1d2933; --muted:#52616b; --line:#d5dfe5; }
+    html { scroll-behavior:smooth; }
+    body { color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:1rem; line-height:1.6; }
+    a { color:#174f70; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline:3px solid #d18b00; outline-offset:3px;
+    }
+    .navbar, footer { background:var(--navy); }
+    .navbar-brand, .navbar .nav-link, footer, footer a { color:#fff; }
+    .navbar .nav-link { text-decoration:underline; text-decoration-color:transparent; text-underline-offset:.2em; }
+    .navbar .nav-link:hover, .navbar .nav-link:focus { color:#dcecf5; text-decoration-color:currentColor; }
+    .hero { background:linear-gradient(135deg,var(--navy),var(--blue)); color:white; padding:clamp(3.5rem,8vw,6.5rem) 0; }
+    .hero p { max-width:48rem; color:#f0f6f9; }
+    .eyebrow { color:#d8eaf3; text-transform:uppercase; letter-spacing:.09em; font-size:.82rem; font-weight:700; }
+    .section-eyebrow { color:var(--blue); text-transform:uppercase; letter-spacing:.08em; font-size:.8rem; font-weight:750; }
+    .section-space { padding:4rem 0; }
+    .section-tint { background:var(--pale); }
+    .info-card, .request-card { height:100%; border:1px solid var(--line); border-radius:.9rem; background:#fff; padding:1.5rem; }
+    .step-number { display:inline-grid; place-items:center; width:2.25rem; height:2.25rem; margin-bottom:.85rem; border-radius:50%; background:var(--navy); color:white; font-weight:750; }
+    .status-pill { display:inline-block; border:1px solid #8aa5b5; border-radius:999px; padding:.15rem .65rem; color:var(--navy); background:#f4f8fa; font-size:.85rem; font-weight:650; }
+    .notice { border-left:4px solid var(--blue); background:#f4f8fa; padding:1rem 1.1rem; }
+    .section-space { scroll-margin-top:1rem; }
+    .table-wrap { overflow-x:auto; }
+    .table th { white-space:nowrap; }
+    .muted-small { color:var(--muted); font-size:.925rem; }
+    footer { padding:2rem 0; }
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <!-- CORE CONTENT FROM DRAFT 1: primary navigation. -->
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home">Northstar Finance</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+        aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#updates">Process Updates</a></li>
+          <li class="nav-item"><a class="nav-link" href="#request-form">Submit Request</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tracker">Status Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- CORE CONTENT FROM DRAFT 1: hero and explanation of the current process. -->
+    <header class="hero" id="home">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <div class="eyebrow mb-3">Customer research support</div>
+            <h1 class="display-4 fw-bold mb-3">Investment research, with a clearer next step.</h1>
+            <p class="lead mb-4">Submit a request for market information, company research, or an investment topic. This service page explains how requests are handled and lets customers try a basic request and status-tracking workflow.</p>
+            <a class="btn btn-light btn-lg me-2 mb-2 fw-semibold" href="#request-form">Start a request</a>
+            <a class="btn btn-outline-light btn-lg mb-2" href="#tracker">Track a request</a>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-4 rounded-4 border border-light border-opacity-25">
+              <p class="text-uppercase small fw-bold mb-2">Process improvement</p>
+              <h2 class="h4">One place to submit and review requests</h2>
+              <p class="mb-0">A structured form captures consistent details, while a searchable tracker makes sample request statuses easier to find.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CORE CONTENT FROM DRAFT 1: process purpose, users, and three workflow steps. -->
+    <section class="section-space" id="about">
+      <div class="container">
+        <div class="row mb-4"><div class="col-lg-8">
+          <div class="section-eyebrow mb-2">About the process</div>
+          <h2 class="display-6 fw-bold">A simple starting point for research requests</h2>
+          <p class="text-secondary">Customers use this process to ask for investment-related research. The goal is to capture the request clearly, route it to the appropriate team member, and communicate progress without promising a specific investment outcome.</p>
+        </div></div>
+        <div class="row g-3">
+          <div class="col-md-4"><article class="info-card">
+            <span class="step-number" aria-hidden="true">1</span><h3 class="h5">Customer submits</h3>
+            <p class="mb-0">The customer describes the topic, question, and desired timeframe using the online intake form.</p>
+          </article></div>
+          <div class="col-md-4"><article class="info-card">
+            <span class="step-number" aria-hidden="true">2</span><h3 class="h5">Team reviews</h3>
+            <p class="mb-0">A team member checks the request, clarifies missing details if needed, and determines the next step. In this demo, status changes are simulated in the browser.</p>
+          </article></div>
+          <div class="col-md-4"><article class="info-card">
+            <span class="step-number" aria-hidden="true">3</span><h3 class="h5">Customer checks progress</h3>
+            <p class="mb-0">A searchable tracker displays request references and statuses, reducing the need to ask for updates manually.</p>
+          </article></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE CONTENT FROM DRAFT 1: current information and limitations. -->
+    <section class="section-space section-tint" id="updates">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-7">
+            <div class="section-eyebrow mb-2">Process updates</div>
+            <h2 class="display-6 fw-bold">Current information</h2>
+            <p>The original process relied on manual coordination, and customers could need to contact the team for a status update. This prototype introduces a consistent intake form and a searchable sample tracker to demonstrate a more organized workflow.</p>
+            <div class="notice mt-3" role="note"><strong>Privacy reminder:</strong> Do not enter account numbers, passwords, Social Security numbers, payment details, or other sensitive personal or financial information into this demonstration page.</div>
+          </div>
+          <div class="col-lg-5"><div class="info-card">
+            <h3 class="h5">What to expect</h3>
+            <ul class="mb-0">
+              <li><strong>Confirmation:</strong> the form creates an on-screen reference number.</li>
+              <li><strong>Status:</strong> requests can be searched and filtered in this browser demo.</li>
+              <li><strong>Timing:</strong> response time depends on request scope and team capacity; no turnaround time is guaranteed.</li>
+              <li><strong>Advice:</strong> research information is not a personalized investment recommendation.</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW FEATURE 1: online intake form. It validates inputs and adds a request to the local demo tracker. -->
+    <section class="section-space" id="request-form">
+      <div class="container">
+        <div class="row justify-content-center"><div class="col-lg-8">
+          <div class="section-eyebrow mb-2">New feature 1</div>
+          <h2 class="display-6 fw-bold">Submit an investment research request</h2>
+          <p class="text-secondary">The structured form standardizes the information collected, making requests easier to review and reducing follow-up for missing details.</p>
+          <div class="request-card">
+            <form id="researchRequestForm">
+              <div class="mb-3">
+                <label for="customerName" class="form-label">Name <span aria-hidden="true">*</span></label>
+                <input type="text" class="form-control" id="customerName" name="customerName" autocomplete="name" maxlength="100" required>
+              </div>
+              <div class="mb-3">
+                <label for="customerEmail" class="form-label">Email address <span aria-hidden="true">*</span></label>
+                <input type="email" class="form-control" id="customerEmail" name="customerEmail" autocomplete="email" aria-describedby="emailHelp" maxlength="254" required>
+                <div class="form-text" id="emailHelp">This browser demo does not send email or contact you.</div>
+              </div>
+              <div class="mb-3">
+                <label for="requestType" class="form-label">Research topic <span aria-hidden="true">*</span></label>
+                <select class="form-select" id="requestType" name="requestType" required>
+                  <option value="">Choose a topic</option>
+                  <option>Company or industry overview</option>
+                  <option>Market or economic trends</option>
+                  <option>Public company financial information</option>
+                  <option>Investment concept or terminology</option>
+                  <option>Other research question</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="requestDetails" class="form-label">What would you like researched? <span aria-hidden="true">*</span></label>
+                <textarea class="form-control" id="requestDetails" name="requestDetails" rows="4" maxlength="1000" aria-describedby="detailsHelp" required></textarea>
+                <div class="form-text" id="detailsHelp">Describe the general research question. Maximum 1,000 characters.</div>
+              </div>
+              <div class="mb-3">
+                <label for="timeframe" class="form-label">Desired timeframe</label>
+                <select class="form-select" id="timeframe" name="timeframe">
+                  <option value="No specific deadline">No specific deadline</option>
+                  <option value="Within one week">Within one week</option>
+                  <option value="Within one month">Within one month</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-lg" type="submit" style="background-color:var(--navy);border-color:var(--navy)">Submit demo request</button>
+            </form>
+            <div id="formFeedback" class="mt-4" role="status" aria-live="polite" tabindex="-1" hidden></div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- NEW FEATURE 2: searchable/filterable status tracker with live summary counts and status updates for demo requests. -->
+    <section class="section-space section-tint" id="tracker">
+      <div class="container">
+        <div class="row mb-4"><div class="col-lg-8">
+          <div class="section-eyebrow mb-2">New feature 2</div>
+          <h2 class="display-6 fw-bold">Research request status tracker</h2>
+          <p class="text-secondary">Search by reference, topic, or requester; filter by status; and view the current stage. The sample rows illustrate how a shared tracker could reduce manual status inquiries.</p>
+        </div></div>
+
+        <div class="row g-3 mb-4" aria-label="Request summary">
+          <div class="col-6 col-lg-3"><div class="info-card"><p class="muted-small mb-1">Total requests</p><p class="h2 mb-0" id="totalCount">0</p></div></div>
+          <div class="col-6 col-lg-3"><div class="info-card"><p class="muted-small mb-1">Submitted</p><p class="h2 mb-0" id="submittedCount">0</p></div></div>
+          <div class="col-6 col-lg-3"><div class="info-card"><p class="muted-small mb-1">In review</p><p class="h2 mb-0" id="reviewCount">0</p></div></div>
+          <div class="col-6 col-lg-3"><div class="info-card"><p class="muted-small mb-1">Completed</p><p class="h2 mb-0" id="completedCount">0</p></div></div>
+        </div>
+
+        <div class="request-card">
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-7">
+              <label for="searchRequests" class="form-label">Search requests</label>
+              <input type="search" class="form-control" id="searchRequests" placeholder="Search reference, topic, or requester">
+            </div>
+            <div class="col-md-3">
+              <label for="statusFilter" class="form-label">Filter by status</label>
+              <select class="form-select" id="statusFilter">
+                <option value="All">All statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="In review">In review</option>
+                <option value="Waiting for details">Waiting for details</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="button" class="btn btn-outline-secondary w-100" id="clearFilters">Clear filters</button>
+            </div>
+          </div>
+          <p id="resultsSummary" class="muted-small" aria-live="polite">Showing all requests.</p>
+          <div class="table-wrap">
+            <table class="table table-striped table-hover align-middle">
+              <caption class="caption-top">Sample requests and requests submitted during this browser session.</caption>
+              <thead class="table-light"><tr>
+                <th scope="col">Reference</th><th scope="col">Requester</th><th scope="col">Topic</th>
+                <th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Demo action</th>
+              </tr></thead>
+              <tbody id="requestTableBody">
+                <tr><td colspan="6">Loading requests…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-small mb-0">Sample data is fictional. Requests added here are kept only in this page session and are not shared with employees or other customers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE CONTENT FROM DRAFT 1: contact section and placeholder contact details. -->
+    <section class="section-space" id="contact">
+      <div class="container"><div class="row g-4">
+        <div class="col-md-7">
+          <div class="section-eyebrow mb-2">Contact</div>
+          <h2 class="display-6 fw-bold">Questions about a request?</h2>
+          <p class="mb-0">In a live service, contact the research support team through your organization’s approved support channel. Replace the example email below with a monitored company address before publishing.</p>
+        </div>
+        <div class="col-md-5"><div class="info-card">
+          <h3 class="h5">Research support</h3>
+          <p class="mb-2"><a href="mailto:research@example.com">research@example.com</a></p>
+          <p class="small text-secondary mb-0">Example contact only — not a monitored inbox.</p>
+        </div></div>
+      </div></div>
+    </section>
+  </main>
+
+  <!-- CORE CONTENT FROM DRAFT 1: footer, links, and general-information disclaimer. -->
+  <footer>
+    <div class="container">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-7"><p class="fw-bold mb-1">Northstar Finance</p><p class="small mb-0">A demonstration of an improved investment research request process.</p></div>
+        <div class="col-md-5 text-md-end"><a class="me-3" href="#about">About</a><a class="me-3" href="#contact">Contact</a><a href="#home">Back to top</a></div>
+      </div>
+      <hr class="border-light opacity-25 my-3">
+      <p class="small mb-0">Information on this page is for general research-process demonstration only and is not investment, tax, or legal advice. Replace placeholder branding and contact details and complete required reviews before production use.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS supports the collapsible mobile navigation. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // DEMO DATA: fictional rows show the tracker. No customer records are loaded from a server.
+    const requests = [
+      { id: 'IR-1042', name: 'Jordan Lee', topic: 'Market or economic trends', submitted: '2026-10-24', status: 'In review', details: 'Overview of current inflation and interest-rate trends.' },
+      { id: 'IR-1041', name: 'Taylor Morgan', topic: 'Company or industry overview', submitted: '2026-10-23', status: 'Waiting for details', details: 'General overview of the renewable energy industry.' },
+      { id: 'IR-1040', name: 'Casey Rivera', topic: 'Public company financial information', submitted: '2026-10-21', status: 'Completed', details: 'Public financial information for a company research project.' },
+      { id: 'IR-1039', name: 'Alex Kim', topic: 'Investment concept or terminology', submitted: '2026-10-20', status: 'Submitted', details: 'Explanation of diversification and risk.' }
+    ];
+
+    const form = document.getElementById('researchRequestForm');
+    const feedback = document.getElementById('formFeedback');
+    const tableBody = document.getElementById('requestTableBody');
+    const searchInput = document.getElementById('searchRequests');
+    const statusFilter = document.getElementById('statusFilter');
+    const resultsSummary = document.getElementById('resultsSummary');
+
+    // Create elements with textContent (not HTML string interpolation) to safely display user input.
+    function makeCell(text) {
+      const cell = document.createElement('td');
+      cell.textContent = text;
+      return cell;
+    }
+
+    function statusClass(status) {
+      // Status is also written as text, so meaning is not conveyed by color alone.
+      if (status === 'Completed') return 'text-bg-success';
+      if (status === 'In review') return 'text-bg-primary';
+      if (status === 'Waiting for details') return 'text-bg-warning';
+      return 'text-bg-secondary';
+    }
+
+    // Render the searchable table and dashboard counts from the same in-memory data.
+    function renderRequests() {
+      const query = searchInput.value.trim().toLowerCase();
+      const chosenStatus = statusFilter.value;
+      const filtered = requests.filter(function (request) {
+        const searchable = [request.id, request.name, request.topic, request.status, request.details].join(' ').toLowerCase();
+        return searchable.includes(query) && (chosenStatus === 'All' || request.status === chosenStatus);
+      });
+
+      document.getElementById('totalCount').textContent = requests.length;
+      document.getElementById('submittedCount').textContent = requests.filter(r => r.status === 'Submitted').length;
+      document.getElementById('reviewCount').textContent = requests.filter(r => r.status === 'In review').length;
+      document.getElementById('completedCount').textContent = requests.filter(r => r.status === 'Completed').length;
+      resultsSummary.textContent = 'Showing ' + filtered.length + ' of ' + requests.length + ' requests.';
+
+      tableBody.replaceChildren();
+      if (filtered.length === 0) {
+        const row = document.createElement('tr');
+        const cell = makeCell('No requests match your search. Try another term or clear the filters.');
+        cell.colSpan = 6;
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        return;
+      }
+
+      filtered.forEach(function (request) {
+        const row = document.createElement('tr');
+        row.appendChild(makeCell(request.id));
+        row.appendChild(makeCell(request.name));
+        row.appendChild(makeCell(request.topic));
+        row.appendChild(makeCell(request.submitted));
+
+        const statusCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + statusClass(request.status);
+        badge.textContent = request.status;
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        const actionCell = document.createElement('td');
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'btn btn-sm btn-outline-primary';
+        action.textContent = 'Advance status';
+        action.setAttribute('aria-label', 'Advance status for ' + request.id);
+        action.addEventListener('click', function () {
+          // Demo-only simulated staff action: cycle through the workflow statuses.
+          const statuses = ['Submitted', 'In review', 'Waiting for details', 'Completed'];
+          const currentIndex = statuses.indexOf(request.status);
+          request.status = statuses[(currentIndex + 1) % statuses.length];
+          renderRequests();
+        });
+        actionCell.appendChild(action);
+        row.appendChild(actionCell);
+        tableBody.appendChild(row);
+      });
+    }
+
+    // NEW FEATURE 1 FUNCTIONALITY: validate and add a new request to the tracker in this page session.
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      const reference = 'IR-' + String(Date.now()).slice(-6);
+      const newRequest = {
+        id: reference,
+        name: String(data.get('customerName')).trim(),
+        email: String(data.get('customerEmail')).trim(),
+        topic: String(data.get('requestType')),
+        submitted: new Date().toISOString().slice(0, 10),
+        status: 'Submitted',
+        details: String(data.get('requestDetails')).trim(),
+        timeframe: String(data.get('timeframe'))
+      };
+      requests.unshift(newRequest);
+
+      feedback.replaceChildren();
+      const heading = document.createElement('h3');
+      heading.className = 'h5';
+      heading.textContent = 'Request added to the demo tracker';
+      const paragraph = document.createElement('p');
+      paragraph.textContent = 'Reference number: ' + reference + '. Your request is marked Submitted in this browser only. It has not been sent to the finance team.';
+      const followup = document.createElement('p');
+      followup.textContent = 'Use the status tracker below to search for this reference. No email will be sent.';
+      feedback.append(heading, paragraph, followup);
+      feedback.hidden = false;
+      form.reset();
+      searchInput.value = reference;
+      statusFilter.value = 'All';
+      renderRequests();
+      feedback.focus();
+    });
+
+    // NEW FEATURE 2 FUNCTIONALITY: search and status filters update the table immediately.
+    searchInput.addEventListener('input', renderRequests);
+    statusFilter.addEventListener('change', renderRequests);
+    document.getElementById('clearFilters').addEventListener('click', function () {
+      searchInput.value = '';
+      statusFilter.value = 'All';
+      renderRequests();
+      searchInput.focus();
+    });
+
+    // Initial page load renders the fictional starter requests.
+    renderRequests();
+  </script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Submit and track investment research requests using a client-side demonstration workflow.">
+  <title>Northstar Finance | Investment Research Requests</title>
+  <!-- Bootstrap provides responsive layout, navigation, accessible form controls, and table styling. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Demo brand colors. Replace these with approved brand tokens before production. */
+    :root { --navy:#123047; --blue:#245b78; --pale:#eef4f7; --ink:#1d2933; --muted:#52616b; --line:#d5dfe5; }
+    html { scroll-behavior:smooth; }
+    body { color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:1rem; line-height:1.6; }
+    a { color:#174f70; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline:3px solid #d18b00; outline-offset:3px;
+    }
+    .navbar, footer { background:var(--navy); }
+    .navbar-brand, .navbar .nav-link, footer, footer a { color:#fff; }
+    .navbar .nav-link { text-decoration:underline; text-decoration-color:transparent; text-underline-offset:.2em; }
+    .navbar .nav-link:hover, .navbar .nav-link:focus { color:#dcecf5; text-decoration-color:currentColor; }
+    .hero { background:linear-gradient(135deg,var(--navy),var(--blue)); color:white; padding:clamp(3.5rem,8vw,6.5rem) 0; }
+    .hero p { max-width:48rem; color:#f0f6f9; }
+    .eyebrow { color:#d8eaf3; text-transform:uppercase; letter-spacing:.09em; font-size:.82rem; font-weight:700; }
+    .section-eyebrow { color:var(--blue); text-transform:uppercase; letter-spacing:.08em; font-size:.8rem; font-weight:750; }
+    .section-space { padding:4rem 0; scroll-margin-top:1rem; }
+    .section-tint { background:var(--pale); }
+    .info-card { height:100%; border:1px solid var(--line); border-radius:.9rem; background:#fff; padding:1.5rem; }
+    .request-card { height:auto; min-width:0; border:1px solid var(--line); border-radius:.9rem; background:#fff; padding:clamp(1rem, 2.5vw, 1.75rem); }
+    .step-number { display:inline-grid; place-items:center; width:2.25rem; height:2.25rem; margin-bottom:.85rem; border-radius:50%; background:var(--navy); color:white; font-weight:750; }
+    .notice { border-left:4px solid var(--blue); background:#f4f8fa; padding:1rem 1.1rem; }
+    .table-wrap { overflow-x:auto; }
+    .table th { white-space:nowrap; }
+    .table-sort { border:0; padding:0; background:transparent; color:inherit; font-weight:700; text-align:left; }
+    .table-sort:hover, .table-sort:focus { text-decoration:underline; }
+    .muted-small { color:var(--muted); font-size:.925rem; }
+    .decision-result { border:1px solid #9bb4c2; background:#f4f8fa; border-radius:.75rem; padding:1rem; }
+    footer { padding:2rem 0; }
+
+    /* Layout safeguards: keep every major section in normal document flow. */
+    main { display:block; position:relative; isolation:isolate; }
+    main > header, main > section {
+      display:block;
+      position:relative !important;
+      inset:auto !important;
+      float:none !important;
+      clear:both;
+      transform:none !important;
+      z-index:auto !important;
+      width:100%;
+    }
+    main > section { min-height:0; }
+    .request-card, .info-card, .decision-result {
+      position:relative;
+      inset:auto;
+      transform:none;
+      max-width:100%;
+      overflow-wrap:anywhere;
+    }
+    .request-card form, .request-card .form-control, .request-card .form-select {
+      max-width:100%;
+    }
+    #contact { margin-top:0; }
+    footer { position:relative !important; clear:both; z-index:auto !important; }
+    @media (max-width:767.98px) {
+      .section-space { padding:2.75rem 0; }
+      .request-card { padding:1rem; }
+      .table-wrap { max-width:100%; }
+    }
+
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <!-- CORE CONTENT FROM DRAFT 1: primary navigation. -->
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home">Northstar Finance</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#updates">Process Updates</a></li>
+          <li class="nav-item"><a class="nav-link" href="#request-form">Submit Request</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- CORE CONTENT FROM DRAFT 1: hero and introduction to the research-request process. -->
+    <header class="hero" id="home">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <div class="eyebrow mb-3">Customer research support</div>
+            <h1 class="display-4 fw-bold mb-3">Investment research, with a clearer next step.</h1>
+            <p class="lead mb-4">Submit a request for market information, company research, or an investment topic. This service page explains how requests are handled and helps customers choose the right request type and track progress.</p>
+            <a class="btn btn-light btn-lg me-2 mb-2 fw-semibold" href="#request-form">Start a request</a>
+            <a class="btn btn-outline-light btn-lg mb-2" href="#about">Explore the process</a>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-4 rounded-4 border border-light border-opacity-25">
+              <p class="text-uppercase small fw-bold mb-2">Process overview</p>
+              <h2 class="h4">From intake to update</h2>
+              <p class="mb-0">A structured form, decision aid, and request table help make the workflow easier to follow. This remains a browser-only demonstration.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CORE CONTENT FROM DRAFT 1 + NEW FEATURE 1: searchable, sortable, filterable table placed in About the Process. -->
+    <section class="section-space" id="about">
+      <div class="container">
+        <div class="row mb-4"><div class="col-lg-8">
+          <div class="section-eyebrow mb-2">About the process</div>
+          <h2 class="display-6 fw-bold">A simple starting point for research requests</h2>
+          <p class="text-secondary">Customers use this process to ask for investment-related research. The goal is to capture the request clearly, route it to the appropriate team member, and communicate progress without promising a specific investment outcome.</p>
+        </div></div>
+        <div class="row g-3 mb-5">
+          <div class="col-md-4"><article class="info-card">
+            <span class="step-number" aria-hidden="true">1</span><h3 class="h5">Customer submits</h3>
+            <p class="mb-0">The customer describes the topic, question, and desired timeframe using the online intake form.</p>
+          </article></div>
+          <div class="col-md-4"><article class="info-card">
+            <span class="step-number" aria-hidden="true">2</span><h3 class="h5">Team reviews</h3>
+            <p class="mb-0">A team member checks the request, clarifies missing details if needed, and determines the next step. The demo simulates status changes in the browser.</p>
+          </article></div>
+          <div class="col-md-4"><article class="info-card">
+            <span class="step-number" aria-hidden="true">3</span><h3 class="h5">Customer checks progress</h3>
+            <p class="mb-0">A searchable table makes example requests and their statuses easier to find, reducing the need to ask for updates manually.</p>
+          </article></div>
+        </div>
+
+        <!-- NEW FEATURE 1: table with live search, status filter, and clickable column sorting. -->
+        <div class="border rounded-4 p-3 p-md-4">
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-lg-6">
+              <h3 class="h4 mb-1">Request lookup</h3>
+              <p class="muted-small mb-0">Search, filter, or sort the sample requests below.</p>
+            </div>
+            <div class="col-md-7 col-lg-4">
+              <label for="tableSearch" class="form-label">Search by reference, requester, or topic</label>
+              <input type="search" id="tableSearch" class="form-control" placeholder="For example, IR-1042">
+            </div>
+            <div class="col-md-5 col-lg-2">
+              <label for="tableStatus" class="form-label">Status</label>
+              <select id="tableStatus" class="form-select">
+                <option value="All">All statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="In review">In review</option>
+                <option value="Waiting for details">Waiting for details</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <p id="tableSummary" class="muted-small" aria-live="polite">Showing sample requests.</p>
+          <div class="table-wrap">
+            <table class="table table-striped table-hover align-middle">
+              <caption class="caption-top">Fictional requests for demonstration. Select a column heading to sort.</caption>
+              <thead class="table-light"><tr>
+                <th scope="col" aria-sort="none"><button class="table-sort" type="button" data-sort="id">Reference ↕</button></th>
+                <th scope="col" aria-sort="none"><button class="table-sort" type="button" data-sort="name">Requester ↕</button></th>
+                <th scope="col" aria-sort="none"><button class="table-sort" type="button" data-sort="topic">Topic ↕</button></th>
+                <th scope="col" aria-sort="none"><button class="table-sort" type="button" data-sort="submitted">Date submitted ↕</button></th>
+                <th scope="col" aria-sort="none"><button class="table-sort" type="button" data-sort="status">Status ↕</button></th>
+              </tr></thead>
+              <tbody id="requestTableBody"><tr><td colspan="5">Loading requests…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="muted-small mb-0">Process benefit: one consistent lookup reduces manual searching and helps customers understand request progress at a glance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE CONTENT FROM DRAFT 1: process updates, expectations, and privacy reminder. -->
+    <section class="section-space section-tint" id="updates">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-7">
+            <div class="section-eyebrow mb-2">Process updates</div>
+            <h2 class="display-6 fw-bold">Current information</h2>
+            <p>The original process relied on manual coordination, and customers could need to contact the team for a status update. This prototype introduces a consistent intake form, a decision aid, and a searchable request table to demonstrate a more organized workflow.</p>
+            <div class="notice mt-3" role="note"><strong>Privacy reminder:</strong> Do not enter account numbers, passwords, Social Security numbers, payment details, or other sensitive personal or financial information into this demonstration page.</div>
+          </div>
+          <div class="col-lg-5"><div class="info-card">
+            <h3 class="h5">What to expect</h3>
+            <ul class="mb-0">
+              <li><strong>Confirmation:</strong> the form creates an on-screen reference number.</li>
+              <li><strong>Status:</strong> the table can be searched and filtered in this browser demo.</li>
+              <li><strong>Timing:</strong> response time depends on request scope and team capacity; no turnaround time is guaranteed.</li>
+              <li><strong>Advice:</strong> research information is not a personalized investment recommendation.</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE CONTENT FROM DRAFT 2 + NEW FEATURE 2: a decision aid helps customers select a suitable research category before submitting. -->
+    <section class="section-space" id="request-form">
+      <div class="container">
+        <div class="row justify-content-center align-items-start"><div class="col-12 col-lg-9">
+          <div class="section-eyebrow mb-2">Submit an investment research request</div>
+          <h2 class="display-6 fw-bold">Choose the right request type</h2>
+          <p class="text-secondary">Use the decision aid first if you are unsure which category fits your question. It suggests a category based on your goal; it does not evaluate investments or provide personalized financial advice.</p>
+
+          <!-- NEW FEATURE 2: decision aid / guided category selector. -->
+          <div class="request-card mb-4" id="decisionAid">
+            <h3 class="h4">Decision aid: what are you trying to learn?</h3>
+            <p class="muted-small">Select the option closest to your question to get a suggested research category.</p>
+            <fieldset class="mb-3">
+              <legend class="form-label fw-semibold">My main question is about…</legend>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="decisionGoal" id="goalCompany" value="Company or industry overview">
+                <label class="form-check-label" for="goalCompany">A specific public company or an industry</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="decisionGoal" id="goalMarket" value="Market or economic trends">
+                <label class="form-check-label" for="goalMarket">Market conditions, the economy, or trends</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="decisionGoal" id="goalFinancials" value="Public company financial information">
+                <label class="form-check-label" for="goalFinancials">Public financial results, revenue, or company performance</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="decisionGoal" id="goalConcept" value="Investment concept or terminology">
+                <label class="form-check-label" for="goalConcept">Understanding an investment term or general concept</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="decisionGoal" id="goalOther" value="Other research question">
+                <label class="form-check-label" for="goalOther">Something else, or I am not sure</label>
+              </div>
+            </fieldset>
+            <button type="button" class="btn btn-outline-primary" id="getRecommendation">Suggest a request category</button>
+            <div id="decisionResult" class="decision-result mt-3" role="status" aria-live="polite" hidden>
+              <p class="fw-bold mb-1" id="suggestedCategory"></p>
+              <p class="mb-2" id="suggestionExplanation"></p>
+              <button type="button" class="btn btn-sm btn-primary" id="useSuggestion" style="background-color:var(--navy);border-color:var(--navy)">Use this category in the form</button>
+            </div>
+          </div>
+
+          <!-- Online intake form: captures standardized details and adds a row to the in-page tracker. -->
+          <div class="request-card">
+            <h3 class="h4">Request details</h3>
+            <p class="muted-small">Fields marked required must be completed. This demo does not send or store information on a server.</p>
+            <form id="researchRequestForm">
+              <div class="mb-3">
+                <label for="customerName" class="form-label">Name <span aria-hidden="true">*</span></label>
+                <input type="text" class="form-control" id="customerName" name="customerName" autocomplete="name" maxlength="100" required>
+              </div>
+              <div class="mb-3">
+                <label for="customerEmail" class="form-label">Email address <span aria-hidden="true">*</span></label>
+                <input type="email" class="form-control" id="customerEmail" name="customerEmail" autocomplete="email" maxlength="254" aria-describedby="emailHelp" required>
+                <div class="form-text" id="emailHelp">For this demo, no email is sent. Your address is used only to complete this form and is not added to the request table.</div>
+              </div>
+              <div class="mb-3">
+                <label for="requestType" class="form-label">Research topic <span aria-hidden="true">*</span></label>
+                <select class="form-select" id="requestType" name="requestType" required>
+                  <option value="">Choose a topic</option>
+                  <option>Company or industry overview</option>
+                  <option>Market or economic trends</option>
+                  <option>Public company financial information</option>
+                  <option>Investment concept or terminology</option>
+                  <option>Other research question</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="requestDetails" class="form-label">What would you like researched? <span aria-hidden="true">*</span></label>
+                <textarea class="form-control" id="requestDetails" name="requestDetails" rows="4" maxlength="1000" aria-describedby="detailsHelp" required></textarea>
+                <div class="form-text" id="detailsHelp">Describe the general research question. Maximum 1,000 characters.</div>
+              </div>
+              <div class="mb-3">
+                <label for="timeframe" class="form-label">Desired timeframe</label>
+                <select class="form-select" id="timeframe" name="timeframe">
+                  <option value="No specific deadline">No specific deadline</option>
+                  <option value="Within one week">Within one week</option>
+                  <option value="Within one month">Within one month</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-lg" type="submit" style="background-color:var(--navy);border-color:var(--navy)">Submit demo request</button>
+            </form>
+            <div id="formFeedback" class="mt-4" role="status" aria-live="polite" tabindex="-1" hidden></div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- CORE CONTENT FROM DRAFT 1: contact section and example contact information. -->
+    <section class="section-space section-tint" id="contact">
+      <div class="container"><div class="row g-4 align-items-start">
+        <div class="col-md-7">
+          <div class="section-eyebrow mb-2">Contact</div>
+          <h2 class="display-6 fw-bold">Questions about a request?</h2>
+          <p class="mb-0">In a live service, contact the research support team through your organization’s approved support channel. Replace the example email below with a monitored company address before publishing.</p>
+        </div>
+        <div class="col-md-5"><div class="info-card">
+          <h3 class="h5">Research support</h3>
+          <p class="mb-2"><a href="mailto:research@example.com">research@example.com</a></p>
+          <p class="small text-secondary mb-0">Example contact only — not a monitored inbox.</p>
+        </div></div>
+      </div></div>
+    </section>
+  </main>
+
+  <!-- CORE CONTENT FROM DRAFT 1: footer, links, and general-information disclaimer. -->
+  <footer>
+    <div class="container">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-7"><p class="fw-bold mb-1">Northstar Finance</p><p class="small mb-0">A demonstration of an improved investment research request process.</p></div>
+        <div class="col-md-5 text-md-end"><a class="me-3" href="#about">About</a><a class="me-3" href="#contact">Contact</a><a href="#home">Back to top</a></div>
+      </div>
+      <hr class="border-light opacity-25 my-3">
+      <p class="small mb-0">Information on this page is for general research-process demonstration only and is not investment, tax, or legal advice. Replace placeholder branding and contact details and complete required reviews before production use.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS supports the collapsible mobile navigation. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Fictional starter requests for the demonstration table.
+    const requests = [
+      { id:'IR-1042', name:'Jordan Lee', topic:'Market or economic trends', submitted:'2026-10-24', status:'In review' },
+      { id:'IR-1041', name:'Taylor Morgan', topic:'Company or industry overview', submitted:'2026-10-23', status:'Waiting for details' },
+      { id:'IR-1040', name:'Casey Rivera', topic:'Public company financial information', submitted:'2026-10-21', status:'Completed' },
+      { id:'IR-1039', name:'Alex Kim', topic:'Investment concept or terminology', submitted:'2026-10-20', status:'Submitted' }
+    ];
+
+    const tableBody = document.getElementById('requestTableBody');
+    const tableSearch = document.getElementById('tableSearch');
+    const tableStatus = document.getElementById('tableStatus');
+    const tableSummary = document.getElementById('tableSummary');
+    let sortKey = 'submitted';
+    let sortDirection = 'desc';
+
+    function createCell(text) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      return td;
+    }
+
+    function renderTable() {
+      const query = tableSearch.value.trim().toLowerCase();
+      const selectedStatus = tableStatus.value;
+      const filtered = requests.filter(function (request) {
+        const searchable = [request.id, request.name, request.topic, request.status].join(' ').toLowerCase();
+        return searchable.includes(query) && (selectedStatus === 'All' || request.status === selectedStatus);
+      });
+
+      filtered.sort(function (a, b) {
+        const left = String(a[sortKey]).toLowerCase();
+        const right = String(b[sortKey]).toLowerCase();
+        const comparison = left.localeCompare(right, undefined, { numeric:true });
+        return sortDirection === 'asc' ? comparison : -comparison;
+      });
+
+      tableBody.replaceChildren();
+      if (!filtered.length) {
+        const row = document.createElement('tr');
+        const cell = createCell('No requests match your search. Try another term or choose All statuses.');
+        cell.colSpan = 5;
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+      } else {
+        filtered.forEach(function (request) {
+          const row = document.createElement('tr');
+          row.appendChild(createCell(request.id));
+          row.appendChild(createCell(request.name));
+          row.appendChild(createCell(request.topic));
+          row.appendChild(createCell(request.submitted));
+          const statusCell = createCell(request.status);
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'badge ' + (
+            request.status === 'Completed' ? 'text-bg-success' :
+            request.status === 'In review' ? 'text-bg-primary' :
+            request.status === 'Waiting for details' ? 'text-bg-warning' : 'text-bg-secondary'
+          );
+          statusBadge.textContent = request.status;
+          statusCell.replaceChildren(statusBadge);
+          row.appendChild(statusCell);
+          tableBody.appendChild(row);
+        });
+      }
+      tableSummary.textContent = 'Showing ' + filtered.length + ' of ' + requests.length + ' requests. Sorted by ' + sortKey + ' (' + sortDirection + ').';
+      document.querySelectorAll('[data-sort]').forEach(function (button) {
+        const th = button.closest('th');
+        if (button.dataset.sort === sortKey) {
+          th.setAttribute('aria-sort', sortDirection === 'asc' ? 'ascending' : 'descending');
+          button.textContent = button.textContent.replace(/[↕↑↓]/g, '').trim() + (sortDirection === 'asc' ? ' ↑' : ' ↓');
+        } else {
+          th.setAttribute('aria-sort', 'none');
+          button.textContent = button.textContent.replace(/[↕↑↓]/g, '').trim() + ' ↕';
+        }
+      });
+    }
+
+    // NEW FEATURE 1 FUNCTIONALITY: live search, status filtering, and sortable columns.
+    tableSearch.addEventListener('input', renderTable);
+    tableStatus.addEventListener('change', renderTable);
+    document.querySelectorAll('[data-sort]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const key = button.dataset.sort;
+        if (sortKey === key) {
+          sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+          sortKey = key;
+          sortDirection = 'asc';
+        }
+        renderTable();
+      });
+    });
+
+    // NEW FEATURE 2 FUNCTIONALITY: decision aid recommends a category from the user's selected goal.
+    const decisionExplanations = {
+      'Company or industry overview': 'Use this for a broad profile of a public company, sector, competitors, or industry structure.',
+      'Market or economic trends': 'Use this for broad economic indicators, interest-rate context, market conditions, or trend research.',
+      'Public company financial information': 'Use this for publicly available financial statements, revenue, earnings, or other reported company metrics.',
+      'Investment concept or terminology': 'Use this for a plain-language explanation of general investing terms, diversification, risk, or similar concepts.',
+      'Other research question': 'Choose this if your topic does not fit another category or you need help defining the research question.'
+    };
+    let recommendedCategory = '';
+
+    document.getElementById('getRecommendation').addEventListener('click', function () {
+      const selected = document.querySelector('input[name="decisionGoal"]:checked');
+      const result = document.getElementById('decisionResult');
+      if (!selected) {
+        result.hidden = false;
+        document.getElementById('suggestedCategory').textContent = 'Choose an option first';
+        document.getElementById('suggestionExplanation').textContent = 'Select the statement that best matches your question, then request a suggestion.';
+        document.getElementById('useSuggestion').hidden = true;
+        return;
+      }
+      recommendedCategory = selected.value;
+      document.getElementById('suggestedCategory').textContent = 'Suggested category: ' + recommendedCategory;
+      document.getElementById('suggestionExplanation').textContent = decisionExplanations[recommendedCategory];
+      document.getElementById('useSuggestion').hidden = false;
+      result.hidden = false;
+    });
+
+
+    document.querySelectorAll('input[name="decisionGoal"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        recommendedCategory = '';
+        document.getElementById('decisionResult').hidden = true;
+        document.getElementById('useSuggestion').hidden = true;
+      });
+    });
+
+    document.getElementById('useSuggestion').addEventListener('click', function () {
+      if (!recommendedCategory) return;
+      document.getElementById('requestType').value = recommendedCategory;
+      document.getElementById('requestType').focus();
+    });
+
+
+    function getLocalDateString(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function generateRequestId() {
+      const datePart = getLocalDateString().replace(/-/g, '');
+      let sequence = 1;
+      let candidate;
+      do {
+        candidate = `IR-${datePart}-${String(sequence).padStart(3, '0')}`;
+        sequence += 1;
+      } while (requests.some(request => request.id === candidate));
+      return candidate;
+    }
+
+    // The intake form creates an in-memory row, then the searchable table immediately reflects it.
+    const form = document.getElementById('researchRequestForm');
+    const formFeedback = document.getElementById('formFeedback');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      const reference = generateRequestId();
+      requests.unshift({
+        id: reference,
+        name: String(data.get('customerName')).trim(),
+        topic: String(data.get('requestType')),
+        submitted: getLocalDateString(),
+        status: 'Submitted',
+        timeframe: String(data.get('timeframe'))
+      });
+
+      formFeedback.replaceChildren();
+      const title = document.createElement('h3');
+      title.className = 'h5';
+      title.textContent = 'Request added to the demo table';
+      const message = document.createElement('p');
+      message.textContent = 'Reference number: ' + reference + '. Your request is marked Submitted in this browser only. It has not been sent to the finance team.';
+      formFeedback.append(title, message);
+      formFeedback.hidden = false;
+      form.reset();
+      tableSearch.value = reference;
+      tableStatus.value = 'All';
+      sortKey = 'submitted';
+      sortDirection = 'desc';
+      renderTable();
+      formFeedback.focus();
+    });
+
+    // Initial render shows fictional sample rows.
+    renderTable();
+  </script>
+</body>
+</html>
