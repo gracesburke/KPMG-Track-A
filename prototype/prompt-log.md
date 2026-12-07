@@ -10,10 +10,6 @@ Tool: Claude. Date: December 6, 2026.
 
 **Testing by Claude:** an automated browser run blocked a booking on gear in repair and a double booking, moved a damaged return to repair, and released it after repair. No script errors appeared.
 
-## Team iterations
-
-Add each new prompt, what changed and how it was checked.
-
 ### Prompt 2 (Jacob): find a replacement when booked gear goes to repair
 
 > Here is our final project rubric and team plan. My job is the prototype: download index.html, make at least one improvement with AI, and log the prompt, the change and how I tested it.
