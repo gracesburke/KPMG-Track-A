@@ -10,7 +10,7 @@ Tool: Claude. Date: December 6, 2026.
 
 **Testing by Claude:** an automated browser run blocked a booking on gear in repair and a double booking, moved a damaged return to repair, and released it after repair. No script errors appeared.
 
-### Prompt 2 (Jacob): find a replacement when booked gear goes to repair
+## Prompt 2 (Jacob): find a replacement when booked gear goes to repair
 
 > Here is our final project rubric and team plan. My job is the prototype: download index.html, make at least one improvement with AI, and log the prompt, the change and how I tested it.
 
@@ -37,7 +37,7 @@ Tool: Claude. Date: December 6, 2026.
 No script errors appeared. Screenshot: [screenshot-replacement.png](screenshot-replacement.png).
 
 
-### Prompt 3 (Jacob): suggest a free item when a booking is blocked
+## Prompt 3 (Jacob): suggest a free item when a booking is blocked
 
 > When I try to book something that's already booked or in repair, it just says blocked. Make it suggest the same kind of item at another store that's free for those dates, with a button to book that one instead.
 
@@ -60,4 +60,4 @@ No script errors appeared. Screenshot: [screenshot-replacement.png](screenshot-r
 | Book SKI-01 (in repair, only pair of skis) | Blocked, no alternative | Pass |
 | Re-run the Prompt 2 damaged-return swap | Still works | Pass |
 
-No script errors appeared.
+No script errors appeared. Screenshot: [screenshot-suggestion.png](screenshot-suggestion.png).
